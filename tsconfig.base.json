@@ -16,6 +16,13 @@
     "skipLibCheck": true,
     "strict": true,
     "target": "es2022",
-    "customConditions": ["@maya-bazar/source"]
+    "customConditions": ["@maya-bazar/source"],
+    "baseUrl": ".",
+    "types": ["node"],
+    "paths": {
+      "@repo/error-handler": ["packages/error-handler"],
+      "@repo/lib":["packages/lib"],
+      "@repo/*": ["packages/*"]
+    }
   }
 }

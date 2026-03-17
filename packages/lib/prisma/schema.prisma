@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         String   @id @default(uuid())
+  name       String
+  email      String   @unique
+  password   String?
+
+  avatar     Image?   @relation("UserAvatar", fields: [avatarId], references: [id])
+  avatarId   String?  @unique
+
+  follower   String?
+
+  images     Image[]  @relation("UserImages")
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Image {
+  id        String   @id @default(uuid())
+  fileId    String
+  url       String
+
+  userId    String
+  user      User     @relation("UserImages", fields: [userId], references: [id])
+
+  avatarOf  User?    @relation("UserAvatar")
+
+  createdAt DateTime @default(now())
+}

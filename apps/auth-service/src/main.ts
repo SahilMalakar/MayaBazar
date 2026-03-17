@@ -1,14 +1,35 @@
-import express from 'express';
+import express from "express";
+import cors from "cors";
+import { errorMiddleware } from "@repo/error-handler";
 
-const host = process.env.HOST ?? 'localhost';
-const port = process.env.PORT ? Number(process.env.PORT) : 3000;
+import cookieParser from "cookie-parser";
 
 const app = express();
 
-app.get('/', (req, res) => {
-    res.send({ 'message': 'Hello API'});
+// cors setup to pass specific endpoints only
+app.use(
+  cors({
+    origin: ["http://localhost:3000"], // allow  request from this url only
+    allowedHeaders: ["Authorization", "Content-Type"], // restrict headers
+    credentials: true, // allow cookies / auth headers
+  }),
+);
+
+app.use(express.json());
+app.use(cookieParser());
+
+app.get("/", (req, res) => {
+  res.send({ message: "Hello from auth service" });
 });
 
-app.listen(port, host, () => {
-    console.log(`[ ready ] http://${host}:${port}`);
+app.use(errorMiddleware);
+
+const port = process.env.PORT || 6001;
+const server = app.listen(port, () => {
+  console.log(`Auth service is running at http://localhost:${port}/api`);
+});
+
+//global error middleware
+server.on("error", (err) => {
+  console.log(`server error : ${err}`);
 });
